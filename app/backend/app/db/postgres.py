@@ -20,6 +20,9 @@ DATABASE_URL = URL.create(
 postgres_engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
+    connect_args={
+        "sslmode": "require",
+    },
 )
 
 PostgresSessionLocal = sessionmaker(
