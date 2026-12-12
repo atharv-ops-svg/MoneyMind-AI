@@ -2584,6 +2584,14 @@ tbody tr:hover {
 
 .auth-input-wrapper select {
   cursor: pointer;
+  color: #182338;
+  background-color: transparent;
+  color-scheme: light;
+}
+
+.auth-input-wrapper select option {
+  color: #182338;
+  background-color: #ffffff;
 }
 
 .auth-input-wrapper select:disabled {
@@ -3152,9 +3160,14 @@ body.dark .auth-input-wrapper select {
   color: var(--text);
 }
 
-body.dark .auth-input-wrapper select option {
-  background: var(--surface);
+body.dark .auth-input-wrapper select {
   color: var(--text);
+  color-scheme: dark;
+}
+
+body.dark .auth-input-wrapper select option {
+  background-color: #171f30;
+  color: #edf1fa;
 }
 
 body.dark .budget-card,

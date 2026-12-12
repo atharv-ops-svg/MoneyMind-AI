@@ -17,11 +17,19 @@ DATABASE_URL = URL.create(
     database=settings.postgres_db,
 )
 
+# Require SSL for remote PostgreSQL databases, such as Neon.
+# Local PostgreSQL connections do not require SSL.
+is_local_database = settings.postgres_host.lower() in {
+    "localhost",
+    "127.0.0.1",
+    "::1",
+}
+
 postgres_engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
     connect_args={
-        "sslmode": "require",
+        "sslmode": "disable" if is_local_database else "require",
     },
 )
 

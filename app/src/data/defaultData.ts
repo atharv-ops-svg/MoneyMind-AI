@@ -3,7 +3,7 @@ import type { FinanceData } from '../types/finance'
 
 export function createDefaultData(): FinanceData {
   return {
-    profile: '',
+    profile: 'Money Manager',
     baseCurrency: '',
     currency: '',
     theme: 'light',

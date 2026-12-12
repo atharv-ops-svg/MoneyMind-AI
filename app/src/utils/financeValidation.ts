@@ -1,23 +1,10 @@
 
-import {
-  FINANCE_CATEGORIES,
-} from '../types/finance'
+import { FINANCE_CATEGORIES } from '../types/finance'
+import type { FinanceData } from '../types/finance'
 
-import type {
-  FinanceData,
-} from '../types/finance'
-
-import type {
-  TransactionInput,
-} from '../services/transactionService'
-
-import type {
-  GoalInput,
-} from '../services/goalService'
-
-import type {
-  SettingsInput,
-} from '../services/settingsService'
+import type { TransactionInput } from '../services/transactionService'
+import type { GoalInput } from '../services/goalService'
+import type { SettingsInput } from '../services/settingsService'
 
 export interface ValidationResult {
   valid: boolean
@@ -31,9 +18,10 @@ function result(errors: string[]): ValidationResult {
   }
 }
 
-
 function isValidDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false
+  }
 
   const date = new Date(`${value}T00:00:00`)
 
@@ -45,7 +33,6 @@ function isValidDate(value: string): boolean {
   )
 }
 
-
 export function validateTransaction(
   input: TransactionInput,
 ): ValidationResult {
@@ -55,9 +42,7 @@ export function validateTransaction(
     errors.push('Transaction title is required.')
   }
 
-  if (
-    !FINANCE_CATEGORIES.includes(input.category)
-  ) {
+  if (!FINANCE_CATEGORIES.includes(input.category)) {
     errors.push('Please select a valid transaction category.')
   }
 
@@ -69,19 +54,14 @@ export function validateTransaction(
     errors.push('Transaction amount must be greater than zero.')
   }
 
-  if (
-    input.type !== 'income' &&
-    input.type !== 'expense'
-  ) {
+  if (input.type !== 'income' && input.type !== 'expense') {
     errors.push('Please select a valid transaction type.')
   }
 
   return result(errors)
 }
 
-export function validateBudget(
-  amount: number,
-): ValidationResult {
+export function validateBudget(amount: number): ValidationResult {
   const errors: string[] = []
 
   if (!Number.isFinite(amount) || amount < 0) {
@@ -91,9 +71,7 @@ export function validateBudget(
   return result(errors)
 }
 
-export function validateGoal(
-  input: GoalInput,
-): ValidationResult {
+export function validateGoal(input: GoalInput): ValidationResult {
   const errors: string[] = []
 
   if (!input.name.trim()) {
@@ -125,6 +103,7 @@ export function validateSettings(
 
   if (
     settings.currency !== undefined &&
+    settings.currency !== '' &&
     !/^[A-Z]{3}$/.test(settings.currency)
   ) {
     errors.push('Currency must be a three-letter currency code.')
@@ -150,20 +129,20 @@ export function validateFinanceData(
     errors.push('Profile name is missing.')
   }
 
-  if (!/^[A-Z]{3}$/.test(data.currency)) {
+  // An empty currency is allowed until the user selects one.
+  if (
+    data.currency !== '' &&
+    !/^[A-Z]{3}$/.test(data.currency)
+  ) {
     errors.push('Currency code is invalid.')
   }
 
-  if (
-    data.theme !== 'light' &&
-    data.theme !== 'dark'
-  ) {
+  if (data.theme !== 'light' && data.theme !== 'dark') {
     errors.push('Theme value is invalid.')
   }
 
   for (const transaction of data.transactions) {
     const validation = validateTransaction(transaction)
-
     errors.push(...validation.errors)
   }
 

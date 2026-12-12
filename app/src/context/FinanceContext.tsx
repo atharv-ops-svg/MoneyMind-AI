@@ -46,18 +46,19 @@ interface FinanceProviderProps {
   children: ReactNode
 }
 
-function isFinanceData(value: unknown): value is FinanceData {
+const STORAGE_KEY = 'moneymind-finance-data'
+
+function isFinanceData(value: unknown): value is Partial<FinanceData> {
   if (!value || typeof value !== 'object') return false
 
   const candidate = value as Partial<FinanceData>
 
   return (
-    typeof candidate.profile === 'string' &&
-    typeof candidate.currency === 'string' &&
     Array.isArray(candidate.transactions) &&
     Array.isArray(candidate.goals) &&
     typeof candidate.budgets === 'object' &&
-    candidate.budgets !== null
+    candidate.budgets !== null &&
+    !Array.isArray(candidate.budgets)
   )
 }
 
@@ -76,41 +77,82 @@ function getDefaultData(): FinanceData {
     throw new Error('Default finance data is invalid.')
   }
 
-  return result
+  const defaults = result as FinanceData
+  const validation = validateFinanceData(defaults)
+
+  if (!validation.valid) {
+    throw new Error(
+      `Default finance data failed validation: ${validation.errors.join(', ')}`,
+    )
+  }
+
+  return defaults
 }
 
 function loadInitialData(): FinanceData {
   const defaults = getDefaultData()
 
   try {
-    const savedData = localStorage.getItem('moneymind-finance-data')
+    const savedData = localStorage.getItem(STORAGE_KEY)
 
-    if (savedData) {
-      const parsedData: unknown = JSON.parse(savedData)
-
-      if (isFinanceData(parsedData)) {
-        const restoredData = {
-          ...defaults,
-          ...parsedData,
-        }
-
-        const validation = validateFinanceData(restoredData)
-
-        if (validation.valid) {
-          return restoredData
-        }
-
-        console.warn(
-          'Saved finance data failed validation:',
-          validation.errors,
-        )
-      }
+    if (!savedData) {
+      return defaults
     }
+
+    const parsedData: unknown = JSON.parse(savedData)
+
+    if (!isFinanceData(parsedData)) {
+      console.warn('Saved finance data has an invalid structure.')
+      return defaults
+    }
+
+    const restoredData: FinanceData = {
+      ...defaults,
+      ...parsedData,
+
+      // Restore a valid profile name if the saved one is missing.
+      profile:
+        typeof parsedData.profile === 'string' &&
+        parsedData.profile.trim().length > 0
+          ? parsedData.profile.trim()
+          : defaults.profile,
+
+      // Restore a valid currency code if the saved one is invalid.
+      currency:
+        typeof parsedData.currency === 'string' &&
+        /^[A-Z]{3}$/.test(parsedData.currency)
+          ? parsedData.currency
+          : defaults.currency,
+
+      // Restore a valid theme if the saved value is invalid.
+      theme:
+        parsedData.theme === 'light' ||
+        parsedData.theme === 'dark'
+          ? parsedData.theme
+          : defaults.theme,
+
+      // Preserve saved financial records.
+      transactions: parsedData.transactions ?? defaults.transactions,
+      budgets: parsedData.budgets ?? defaults.budgets,
+      goals: parsedData.goals ?? defaults.goals,
+    }
+
+    const validation = validateFinanceData(restoredData)
+
+    if (validation.valid) {
+      return restoredData
+    }
+
+    console.warn(
+      'Saved finance data failed validation after repair:',
+      validation.errors,
+    )
+
+    return defaults
   } catch (error) {
     console.error('Failed to load finance data:', error)
+    return defaults
   }
-
-  return defaults
 }
 
 export function FinanceProvider({ children }: FinanceProviderProps) {
@@ -119,7 +161,7 @@ export function FinanceProvider({ children }: FinanceProviderProps) {
   useEffect(() => {
     try {
       localStorage.setItem(
-        'moneymind-finance-data',
+        STORAGE_KEY,
         JSON.stringify(data),
       )
     } catch (error) {
