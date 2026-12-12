@@ -8,6 +8,21 @@ from app.core.config import get_settings
 
 settings = get_settings()
 
+is_local_database = settings.postgres_host.lower() in {
+    "localhost",
+    "127.0.0.1",
+    "::1",
+}
+
+# Your Neon endpoint ID.
+NEON_ENDPOINT_ID = "ep-little-dawn-bimibgza"
+
+# Neon requires the endpoint option for clients that do not send SNI.
+connection_query = {}
+
+if not is_local_database:
+    connection_query["options"] = f"endpoint={NEON_ENDPOINT_ID}"
+
 DATABASE_URL = URL.create(
     drivername="postgresql+psycopg",
     username=settings.postgres_user,
@@ -15,15 +30,8 @@ DATABASE_URL = URL.create(
     host=settings.postgres_host,
     port=settings.postgres_port,
     database=settings.postgres_db,
+    query=connection_query,
 )
-
-# Require SSL for remote PostgreSQL databases, such as Neon.
-# Local PostgreSQL connections do not require SSL.
-is_local_database = settings.postgres_host.lower() in {
-    "localhost",
-    "127.0.0.1",
-    "::1",
-}
 
 postgres_engine = create_engine(
     DATABASE_URL,
