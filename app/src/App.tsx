@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 
 import './styles/legacy.css'
 import './styles/finance.css'
+import './styles/LoadingScreen.css'
 
 import Sidebar from './components/layout/Sidebar'
 import type { PageId } from './components/layout/Sidebar'
@@ -11,6 +12,8 @@ import Topbar from './components/layout/Topbar'
 
 import Modal from './components/common/Modal'
 import NotificationContainer from './components/common/NotificationContainer'
+
+import LoadingScreen from './components/LoadingScreen'
 
 import { useFinance } from './context/useFinance'
 import { isDesktopApp } from './utils/platform'
@@ -80,13 +83,7 @@ function getWebsiteScreen(): WebsiteScreen {
 }
 
 function PageLoading() {
-  return (
-    <div className="auth-page">
-      <div className="auth-card">
-        <p>Loading MoneyMind AI...</p>
-      </div>
-    </div>
-  )
+  return <LoadingScreen />
 }
 
 function FinanceApp() {
