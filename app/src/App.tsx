@@ -71,13 +71,25 @@ const SettingsPage = lazy(() =>
 )
 
 type AuthScreen = 'starting' | 'login' | 'register'
-type WebsiteScreen = 'home' | 'login' | 'register'
+
+type WebsiteScreen =
+  | 'home'
+  | 'login'
+  | 'register'
+  | 'installation'
 
 function getWebsiteScreen(): WebsiteScreen {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
 
   if (path === '/login') return 'login'
-  if (path === '/register' || path === '/signup') return 'register'
+
+  if (path === '/register' || path === '/signup') {
+    return 'register'
+  }
+
+  if (path === '/installation') {
+    return 'installation'
+  }
 
   return 'home'
 }
@@ -85,6 +97,10 @@ function getWebsiteScreen(): WebsiteScreen {
 function PageLoading() {
   return <LoadingScreen />
 }
+
+/* =========================================
+   FINANCE APPLICATION
+========================================= */
 
 function FinanceApp() {
   const [activePage, setActivePage] = useState<PageId>('dashboard')
@@ -142,18 +158,25 @@ function FinanceApp() {
     switch (activePage) {
       case 'dashboard':
         return <Dashboard />
+
       case 'transactions':
         return <TransactionsPage />
+
       case 'budgets':
         return <BudgetsPage />
+
       case 'goals':
         return <GoalsPage />
+
       case 'reports':
         return <ReportsPage />
+
       case 'assistant':
         return <AssistantPage />
+
       case 'settings':
         return <SettingsPage />
+
       default:
         return <Dashboard />
     }
@@ -190,6 +213,10 @@ function FinanceApp() {
     </div>
   )
 }
+
+/* =========================================
+   DESKTOP APPLICATION
+========================================= */
 
 function DesktopApp() {
   const [screen, setScreen] = useState<AuthScreen>('starting')
@@ -291,10 +318,16 @@ function DesktopApp() {
   )
 }
 
+/* =========================================
+   WEBSITE APPLICATION
+========================================= */
+
 function WebsiteApp() {
   const [screen, setScreen] = useState<WebsiteScreen>(getWebsiteScreen)
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null)
   const [checkingSession, setCheckingSession] = useState(true)
+
+  /* Restore authentication session */
 
   useEffect(() => {
     let cancelled = false
@@ -323,6 +356,8 @@ function WebsiteApp() {
       cancelled = true
     }
   }, [])
+
+  /* Website navigation */
 
   useEffect(() => {
     function handleNavigation(event: MouseEvent) {
@@ -361,6 +396,8 @@ function WebsiteApp() {
         nextScreen = 'login'
       } else if (path === '/register' || path === '/signup') {
         nextScreen = 'register'
+      } else if (path === '/installation') {
+        nextScreen = 'installation'
       } else if (path === '/') {
         nextScreen = 'home'
       }
@@ -369,10 +406,18 @@ function WebsiteApp() {
 
       event.preventDefault()
 
-      window.history.pushState({}, '', url.pathname + url.search + url.hash)
+      window.history.pushState(
+        {},
+        '',
+        url.pathname + url.search + url.hash,
+      )
+
       setScreen(nextScreen)
 
-      window.scrollTo({ top: 0, behavior: 'auto' })
+      window.scrollTo({
+        top: 0,
+        behavior: 'auto',
+      })
     }
 
     function handlePopState() {
@@ -387,6 +432,8 @@ function WebsiteApp() {
       window.removeEventListener('popstate', handlePopState)
     }
   }, [])
+
+  /* Authentication handlers */
 
   async function handleLogin(email: string, password: string) {
     const user = await loginAccount(email, password)
@@ -412,17 +459,24 @@ function WebsiteApp() {
     setCurrentUser(user)
   }
 
+  /* Programmatic navigation */
+
   function navigateTo(nextScreen: WebsiteScreen) {
     const paths: Record<WebsiteScreen, string> = {
       home: '/',
       login: '/login',
       register: '/register',
+      installation: '/installation',
     }
 
     window.history.pushState({}, '', paths[nextScreen])
+
     setScreen(nextScreen)
 
-    window.scrollTo({ top: 0, behavior: 'auto' })
+    window.scrollTo({
+      top: 0,
+      behavior: 'auto',
+    })
   }
 
   if (checkingSession) {
@@ -447,12 +501,18 @@ function WebsiteApp() {
           onSignIn={() => navigateTo('login')}
           onBack={() => navigateTo('home')}
         />
+      ) : screen === 'installation' ? (
+        <InstallationPage />
       ) : (
         <HomePage />
       )}
     </Suspense>
   )
 }
+
+/* =========================================
+   ROOT APPLICATION
+========================================= */
 
 function App() {
   if (!isDesktopApp) {
