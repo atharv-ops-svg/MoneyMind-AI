@@ -78,6 +78,23 @@ type WebsiteScreen =
   | 'register'
   | 'installation'
 
+const financeRoutes: PageId[] = [
+  'dashboard',
+  'transactions',
+  'budgets',
+  'goals',
+  'reports',
+  'assistant',
+  'settings',
+]
+
+function getFinancePageFromUrl(): PageId {
+  const path = window.location.pathname.replace(/\/+$/, '')
+  const page = path.replace(/^\//, '') as PageId
+
+  return financeRoutes.includes(page) ? page : 'dashboard'
+}
+
 function getWebsiteScreen(): WebsiteScreen {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
 
@@ -103,7 +120,10 @@ function PageLoading() {
 ========================================= */
 
 function FinanceApp() {
-  const [activePage, setActivePage] = useState<PageId>('dashboard')
+  const [activePage, setActivePage] = useState<PageId>(() =>
+    isDesktopApp ? 'dashboard' : getFinancePageFromUrl(),
+  )
+
   const [isRestoringSettings, setIsRestoringSettings] = useState(true)
 
   const { data, updateSettings } = useFinance()
@@ -146,8 +166,35 @@ function FinanceApp() {
     }
   }, [data.theme])
 
+  /* Website browser navigation */
+
+  useEffect(() => {
+    if (isDesktopApp) return
+
+    function handlePopState() {
+      setActivePage(getFinancePageFromUrl())
+    }
+
+    window.addEventListener('popstate', handlePopState)
+
+    return () => {
+      window.removeEventListener('popstate', handlePopState)
+    }
+  }, [])
+
+  /* Sidebar navigation */
+
   function handleNavigate(page: PageId) {
     setActivePage(page)
+
+    if (!isDesktopApp) {
+      window.history.pushState({}, '', `/${page}`)
+    }
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'auto',
+    })
   }
 
   function renderPage() {
@@ -357,7 +404,7 @@ function WebsiteApp() {
     }
   }, [])
 
-  /* Website navigation */
+  /* Public website navigation */
 
   useEffect(() => {
     function handleNavigation(event: MouseEvent) {
@@ -459,7 +506,7 @@ function WebsiteApp() {
     setCurrentUser(user)
   }
 
-  /* Programmatic navigation */
+  /* Programmatic public navigation */
 
   function navigateTo(nextScreen: WebsiteScreen) {
     const paths: Record<WebsiteScreen, string> = {
