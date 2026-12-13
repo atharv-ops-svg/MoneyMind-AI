@@ -1,7 +1,6 @@
 
 import {
   ArrowRight,
-  Download,
   ShieldCheck,
   Sparkles,
   TrendingUp,
@@ -27,22 +26,6 @@ export default function StartingPage({
         </div>
 
         <div className="starting-header-actions">
-          <a
-            href="/downloads/MoneyMind-AI-Setup-0.1.0.exe"
-            download="MoneyMind-AI-Setup-0.1.0.exe"
-            className="starting-signin-link"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              textDecoration: 'none',
-              cursor: 'pointer',
-            }}
-          >
-            <Download size={16} />
-            Download
-          </a>
-
           <span>Already have an account?</span>
 
           <button
