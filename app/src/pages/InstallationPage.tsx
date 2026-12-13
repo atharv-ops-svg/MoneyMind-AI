@@ -15,7 +15,7 @@ import {
 import '../styles/installation.css'
 
 const INSTALLER_URL =
-  '/downloads/MoneyMind-AI-Setup-0.1.0.exe'
+  'https://github.com/atharv-ops-svg/MoneyMind-AI/releases/download/v0.1.0/MoneyMind-AI-Setup-0.1.0.exe'
 
 function InstallationPage() {
   const requirements = [
