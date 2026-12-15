@@ -88,6 +88,48 @@ const financeRoutes: PageId[] = [
   'settings',
 ]
 
+/* =========================================
+   MINIMUM LOADING SCREEN DURATION
+========================================= */
+
+const MINIMUM_LOADING_TIME = 10_000
+
+let minimumLoadingPromise: Promise<void> | null = null
+
+function waitForMinimumLoadingTime(): Promise<void> {
+  if (!minimumLoadingPromise) {
+    minimumLoadingPromise = new Promise((resolve) => {
+      window.setTimeout(resolve, MINIMUM_LOADING_TIME)
+    })
+  }
+
+  return minimumLoadingPromise
+}
+
+function useMinimumLoadingTime() {
+  const [hasElapsed, setHasElapsed] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+
+    void waitForMinimumLoadingTime().then(() => {
+      if (!cancelled) {
+        setHasElapsed(true)
+      }
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  return hasElapsed
+}
+
+/* =========================================
+   ROUTING HELPERS
+========================================= */
+
 function getFinancePageFromUrl(): PageId {
   const path = window.location.pathname.replace(/\/+$/, '')
   const page = path.replace(/^\//, '') as PageId
@@ -125,6 +167,8 @@ function FinanceApp() {
   )
 
   const [isRestoringSettings, setIsRestoringSettings] = useState(true)
+
+  const minimumLoadingTimeElapsed = useMinimumLoadingTime()
 
   const { data, updateSettings } = useFinance()
 
@@ -229,7 +273,7 @@ function FinanceApp() {
     }
   }
 
-  if (isRestoringSettings) {
+  if (isRestoringSettings || !minimumLoadingTimeElapsed) {
     return <PageLoading />
   }
 
@@ -269,6 +313,8 @@ function DesktopApp() {
   const [screen, setScreen] = useState<AuthScreen>('starting')
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null)
   const [checkingSession, setCheckingSession] = useState(true)
+
+  const minimumLoadingTimeElapsed = useMinimumLoadingTime()
 
   useEffect(() => {
     let cancelled = false
@@ -322,7 +368,7 @@ function DesktopApp() {
     setCurrentUser(user)
   }
 
-  if (checkingSession) {
+  if (checkingSession || !minimumLoadingTimeElapsed) {
     return <PageLoading />
   }
 
@@ -373,6 +419,8 @@ function WebsiteApp() {
   const [screen, setScreen] = useState<WebsiteScreen>(getWebsiteScreen)
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null)
   const [checkingSession, setCheckingSession] = useState(true)
+
+  const minimumLoadingTimeElapsed = useMinimumLoadingTime()
 
   /* Restore authentication session */
 
@@ -526,7 +574,7 @@ function WebsiteApp() {
     })
   }
 
-  if (checkingSession) {
+  if (checkingSession || !minimumLoadingTimeElapsed) {
     return <PageLoading />
   }
 
